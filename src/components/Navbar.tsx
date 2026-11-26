@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Check,
   LayoutGrid,
+  Upload,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { REDES_DISPONIVEIS, isUserAdmin } from '../types';
@@ -21,9 +22,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 interface NavbarProps {
   currentTab: 'DOCUMENTS' | 'LGPD' | 'DIACONO' | 'USERS' | 'PROFILE';
   onTabChange: (tab: 'DOCUMENTS' | 'LGPD' | 'DIACONO' | 'USERS' | 'PROFILE') => void;
+  onOpenUpload?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ currentTab, onTabChange }) => {
+export const Navbar: React.FC<NavbarProps> = ({ currentTab, onTabChange, onOpenUpload }) => {
   const { user, logout, toggleRole } = useAuth();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -303,6 +305,31 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onTabChange }) => {
                         </div>
                       </div>
                       {currentTab === 'LGPD' && <Check className="w-4 h-4 text-emerald-600" />}
+                    </button>
+                  </div>
+
+                  {/* Atalho para tela pública /upload */}
+                  <div className="pt-1 mt-1 border-t border-border/60">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsDropdownOpen(false);
+                        if (onOpenUpload) onOpenUpload();
+                        else window.location.hash = '#/upload';
+                      }}
+                      className="w-full flex items-center justify-between p-2 rounded-xl text-left text-xs font-semibold hover:bg-muted text-foreground transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <div className="p-1.5 rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950/60">
+                          <Upload className="w-4 h-4 text-blue-600" />
+                        </div>
+                        <div>
+                          <span className="font-bold block">Tela Pública /upload</span>
+                          <span className="text-[11px] text-muted-foreground block font-normal">
+                            Link direto para envio de certidões
+                          </span>
+                        </div>
+                      </div>
                     </button>
                   </div>
                 </div>

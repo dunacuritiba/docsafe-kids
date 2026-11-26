@@ -10,13 +10,57 @@ import { LgpdPrivacyCenter } from './components/LgpdPrivacyCenter';
 import { UserProfileEdit } from './components/Profile/UserProfileEdit';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ShieldCheck, Lock, CheckCircle2, FileText, Camera } from 'lucide-react';
+import { ShieldCheck, Lock, CheckCircle2, FileText, Camera, Upload } from 'lucide-react';
 import { isUserAdmin } from './types';
+import { PublicUploadView } from './components/PublicUpload/PublicUploadView';
+
+const checkIsUploadRoute = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  const path = window.location.pathname.toLowerCase();
+  const hash = window.location.hash.toLowerCase();
+  const search = window.location.search.toLowerCase();
+  return (
+    path.endsWith('/upload') ||
+    path.includes('/upload') ||
+    hash.includes('upload') ||
+    search.includes('upload')
+  );
+};
 
 export const AppContent: React.FC = () => {
   const { user, isLoading } = useAuth();
   const [authView, setAuthView] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
   const [currentTab, setCurrentTab] = useState<'DOCUMENTS' | 'LGPD' | 'DIACONO' | 'USERS' | 'PROFILE'>('DOCUMENTS');
+  const [isUploadView, setIsUploadView] = useState<boolean>(checkIsUploadRoute);
+
+  useEffect(() => {
+    const handleRouteChange = () => {
+      setIsUploadView(checkIsUploadRoute());
+    };
+    window.addEventListener('popstate', handleRouteChange);
+    window.addEventListener('hashchange', handleRouteChange);
+    return () => {
+      window.removeEventListener('popstate', handleRouteChange);
+      window.removeEventListener('hashchange', handleRouteChange);
+    };
+  }, []);
+
+  const navigateToUpload = () => {
+    if (window.location.hash !== '#/upload') {
+      window.location.hash = '#/upload';
+    }
+    setIsUploadView(true);
+  };
+
+  const navigateToHome = () => {
+    if (window.location.hash.includes('upload')) {
+      window.location.hash = '';
+    }
+    if (window.location.pathname.includes('/upload')) {
+      window.history.pushState(null, '', window.location.pathname.replace(/\/upload\/?$/, '') || '/');
+    }
+    setIsUploadView(false);
+  };
 
   const isAdmin = isUserAdmin(user?.email);
   const isDiacono = user?.role === 'DIACONO' || isAdmin;
@@ -40,6 +84,19 @@ export const AppContent: React.FC = () => {
     );
   }
 
+  // Rota pública /upload (independente de autenticação)
+  if (isUploadView) {
+    return (
+      <PublicUploadView
+        onGoHome={navigateToHome}
+        onGoLogin={() => {
+          navigateToHome();
+          setAuthView('LOGIN');
+        }}
+      />
+    );
+  }
+
   // Se não estiver logado, exibe tela de Autenticação (Login ou Cadastro)
   if (!user) {
     return (
@@ -60,10 +117,20 @@ export const AppContent: React.FC = () => {
 
           <div className="flex items-center gap-2">
             <Button
+              variant="outline"
+              size="sm"
+              onClick={navigateToUpload}
+              className="text-xs font-semibold h-9 px-3 border-blue-200 text-blue-700 bg-blue-50/50 hover:bg-blue-100 flex items-center gap-1.5 cursor-pointer shadow-xs"
+              title="Acessar tela pública para envio de certidões"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Enviar</span> Certidão (/upload)
+            </Button>
+            <Button
               variant={authView === 'LOGIN' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setAuthView('LOGIN')}
-              className="text-xs font-semibold h-9 px-3.5"
+              className="text-xs font-semibold h-9 px-3.5 cursor-pointer"
             >
               Entrar
             </Button>
@@ -71,7 +138,7 @@ export const AppContent: React.FC = () => {
               variant={authView === 'REGISTER' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setAuthView('REGISTER')}
-              className="text-xs font-semibold h-9 px-3.5"
+              className="text-xs font-semibold h-9 px-3.5 cursor-pointer"
             >
               Cadastrar
             </Button>
@@ -153,7 +220,7 @@ export const AppContent: React.FC = () => {
   // Usuário Autenticado: Dashboard
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      <Navbar currentTab={currentTab} onTabChange={setCurrentTab} />
+      <Navbar currentTab={currentTab} onTabChange={setCurrentTab} onOpenUpload={navigateToUpload} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 pb-24 md:pb-8">
         {currentTab === 'USERS' && isDiacono ? (

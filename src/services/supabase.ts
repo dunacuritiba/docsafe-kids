@@ -381,3 +381,153 @@ export async function supabaseAddLgpdLog(log: LGPDLog): Promise<void> {
     console.error('Erro ao registrar log no Supabase:', err);
   }
 }
+
+// ==========================================
+// OPERAÇÃO DE ENVIO PÚBLICO (/upload)
+// ==========================================
+
+export interface PublicUploadPayload {
+  nome: string;
+  cpf: string;
+  dataNascimento: string;
+  telefone?: string;
+  email?: string;
+  rede: RedeType;
+  numeroCertidao: string;
+  dataExpedicao: string;
+  dataValidade: string;
+  diasRestantes: number;
+  constataAntecedentes: boolean;
+  statusValidacao: string;
+  nomeArquivo?: string;
+  tipoArquivo?: string;
+  tamanhoArquivo?: number;
+  arquivoUrl?: string;
+}
+
+export async function supabaseSubmitPublicUpload(payload: PublicUploadPayload): Promise<{
+  success: boolean;
+  userId?: string;
+  docId?: string;
+  error?: string;
+}> {
+  try {
+    const cleanCpf = (payload.cpf || '').replace(/\D/g, '');
+    const cleanEmail = payload.email?.trim().toLowerCase();
+    let userId = '';
+
+    // 1. Tentar localizar usuário existente por CPF ou E-mail
+    if (payload.cpf) {
+      const { data: userByCpf } = await supabase
+        .from(USERS_TABLE)
+        .select('*')
+        .eq('cpf', payload.cpf)
+        .maybeSingle();
+
+      if (userByCpf) {
+        userId = userByCpf.id;
+      }
+    }
+
+    if (!userId && cleanEmail) {
+      const { data: userByEmail } = await supabase
+        .from(USERS_TABLE)
+        .select('*')
+        .eq('email', cleanEmail)
+        .maybeSingle();
+
+      if (userByEmail) {
+        userId = userByEmail.id;
+      }
+    }
+
+    // 2. Se o usuário já existe, atualiza os dados faltantes
+    if (userId) {
+      const updates: any = {
+        updated_at: new Date().toISOString(),
+      };
+      if (payload.nome) updates.nome = payload.nome.trim();
+      if (payload.cpf) updates.cpf = payload.cpf;
+      if (payload.dataNascimento) updates.data_nascimento = payload.dataNascimento;
+      if (payload.telefone) updates.telefone = payload.telefone;
+      if (payload.rede) updates.rede = payload.rede;
+
+      await supabase.from(USERS_TABLE).update(updates).eq('id', userId);
+    } else {
+      // 3. Se não existe, cria novo registro de usuário na tabela usuarios-kids
+      const randomSuffix = Math.random().toString(36).substring(2, 8);
+      userId = `usr_${Date.now()}_${randomSuffix}`;
+      const userEmail = cleanEmail || `${cleanCpf || randomSuffix}@docsafe.kids`;
+
+      const newUserPayload = {
+        id: userId,
+        nome: payload.nome.trim() || 'Voluntário',
+        email: userEmail,
+        data_nascimento: payload.dataNascimento || null,
+        cpf: payload.cpf || null,
+        telefone: payload.telefone || null,
+        role: 'USUARIO',
+        rede: payload.rede || 'AMARELA',
+        lgpd_consent: true,
+        lgpd_consent_date: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+
+      const { error: userError } = await supabase.from(USERS_TABLE).insert(newUserPayload);
+      if (userError) {
+        console.error('Erro ao criar usuário a partir do upload:', userError);
+        return { success: false, error: userError.message };
+      }
+    }
+
+    // 4. Inserir documento na tabela documentos-kids vinculado ao usuário
+    const docId = `cert_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+    const docPayload = {
+      id: docId,
+      user_id: userId,
+      titulo: 'Certidão de Antecedentes Criminais',
+      tipo: 'CERTIDAO_ANTECEDENTES',
+      numero_documento: payload.numeroCertidao || null,
+      encrypted_numero_documento: payload.numeroCertidao || null,
+      orgao_emissor: 'Polícia Federal - ePol/SINIC',
+      data_emissao: payload.dataExpedicao || null,
+      data_validade: payload.dataValidade || null,
+      dias_restantes_validade: payload.diasRestantes ?? 90,
+      arquivo_url: payload.arquivoUrl || null,
+      nome_arquivo: payload.nomeArquivo || 'certidao_antecedentes',
+      tamanho_arquivo: payload.tamanhoArquivo || null,
+      tipo_arquivo: payload.tipoArquivo || 'application/pdf',
+      is_sensivel: true,
+      nome_extraido: payload.nome || null,
+      data_nascimento_extraida: payload.dataNascimento || null,
+      cpf_extraido: payload.cpf || null,
+      data_expedicao: payload.dataExpedicao || null,
+      status_validacao: payload.statusValidacao || 'APROVADO',
+      constata_antecedentes: payload.constataAntecedentes ?? false,
+      observacoes: 'Enviada através da tela pública /upload com extração automática.',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+
+    const { error: docError } = await supabase.from(DOCS_TABLE).insert(docPayload);
+    if (docError) {
+      console.error('Erro ao salvar documento extraído:', docError);
+      return { success: false, error: docError.message };
+    }
+
+    // 5. Registrar log de auditoria LGPD
+    await supabase.from(LOGS_TABLE).insert({
+      id: `log_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`,
+      user_id: userId,
+      operacao: 'ENVIO_PUBLICO_UPLOAD',
+      detalhes: `Certidão nº ${payload.numeroCertidao || 'S/N'} do titular ${payload.nome} persistida com sucesso via /upload.`,
+      timestamp: new Date().toISOString(),
+    });
+
+    return { success: true, userId, docId };
+  } catch (err: any) {
+    console.error('Falha geral no envio público /upload:', err);
+    return { success: false, error: err.message || 'Erro inesperado ao salvar certidão.' };
+  }
+}
