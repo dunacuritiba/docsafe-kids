@@ -50,7 +50,7 @@ export const UserEditByDiaconoModal: React.FC<UserEditByDiaconoModalProps> = ({
 
   const [nome, setNome] = useState('');
   const [dataNascimento, setDataNascimento] = useState('');
-  const [rede, setRede] = useState<RedeType>('AMARELA');
+  const [rede, setRede] = useState<RedeType>('BRANCA');
   const [role, setRole] = useState<UserRole>('USUARIO');
   const [fotoUrl, setFotoUrl] = useState<string | undefined>(undefined);
 

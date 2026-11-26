@@ -58,7 +58,7 @@ export const PublicUploadView: React.FC<PublicUploadViewProps> = ({ onGoHome, on
   const [constataAntecedentes, setConstataAntecedentes] = useState(false);
 
   // Dados adicionais do voluntário/membro
-  const [rede, setRede] = useState<RedeType>('AMARELA');
+  const [rede, setRede] = useState<RedeType>('BRANCA');
   const [telefone, setTelefone] = useState('');
   const [email, setEmail] = useState('');
   const [lgpdConsent, setLgpdConsent] = useState(true);

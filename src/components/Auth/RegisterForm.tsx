@@ -41,7 +41,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onSwitchToLogin }) =
   const [dataNascimento, setDataNascimento] = useState('');
   const [telefone, setTelefone] = useState('');
   const [cpf, setCpf] = useState('');
-  const [rede, setRede] = useState<RedeType>('AMARELA');
+  const [rede, setRede] = useState<RedeType>('BRANCA');
   const [senha, setSenha] = useState('');
   const [confirmarSenha, setConfirmarSenha] = useState('');
   const [fotoUrl, setFotoUrl] = useState<string | undefined>(undefined);

@@ -467,7 +467,7 @@ export async function supabaseSubmitPublicUpload(payload: PublicUploadPayload): 
         cpf: payload.cpf || null,
         telefone: payload.telefone || null,
         role: 'USUARIO',
-        rede: payload.rede || 'AMARELA',
+        rede: payload.rede || 'BRANCA',
         lgpd_consent: true,
         lgpd_consent_date: new Date().toISOString(),
         created_at: new Date().toISOString(),

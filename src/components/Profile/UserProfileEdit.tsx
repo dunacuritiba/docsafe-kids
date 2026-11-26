@@ -45,7 +45,7 @@ export const UserProfileEdit: React.FC<UserProfileEditProps> = ({ onSavedSuccess
   const [telefone, setTelefone] = useState(user.telefone || '');
   const [cpf, setCpf] = useState(user.cpf || '');
   const [dataNascimento, setDataNascimento] = useState(user.dataNascimento || '');
-  const [rede, setRede] = useState<RedeType>(user.rede || 'AMARELA');
+  const [rede, setRede] = useState<RedeType>(user.rede || 'BRANCA');
   const [fotoUrl, setFotoUrl] = useState<string | undefined>(user.fotoUrl);
 
   // Estados de controle e UI
