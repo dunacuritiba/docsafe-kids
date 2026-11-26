@@ -814,7 +814,7 @@ export const PublicUploadView: React.FC<PublicUploadViewProps> = ({ onGoHome, on
               ) : (
                 <>
                   <Send className="w-4 h-4" />
-                  Confirmar e Salvar Certidão
+                  Enviar Documento
                 </>
               )}
             </Button>
