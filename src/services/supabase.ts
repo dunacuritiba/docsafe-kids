@@ -2,10 +2,10 @@ import { createClient } from '@supabase/supabase-js';
 import type { User, DocumentRecord, LGPDLog, UserRole, RedeType } from '../types';
 
 const supabaseUrl =
-  import.meta.env.VITE_SUPABASE_URL || 'https://ohzqfjpioggsvsczdadg.supabase.co';
+  import.meta.env.VITE_SUPABASE_URL || 'https://dqrpsaadedsvccpbptea.supabase.co';
 const supabaseAnonKey =
   import.meta.env.VITE_SUPABASE_ANON_KEY ||
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9oenFmanBpb2dnc3ZzY3pkYWRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM1NzUxMDIsImV4cCI6MjEwOTE1MTEwMn0.bVTdcykkYHXuQeIQ4mXB1MSkxfYEN5OUXcomV12qHLs';
+  'sb_publishable_A6F94gl5faYtbuYVRb7Prg_L8xATaNG';
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
